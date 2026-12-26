@@ -9,7 +9,7 @@
 <sub>The app running locally with sample answers. *Haqdaar* (हक़दार) means "the one entitled to it".</sub>
 
 > [!IMPORTANT]
-> **Haqdaar is not a government service, and its answers are not a final decision.** Always confirm with the local office before you travel or pay anything. Twelve of the thirteen languages are machine translations that no fluent speaker has reviewed yet.
+> **Haqdaar is not a government service, and its answers are not a final decision.** Always confirm with the local office before you travel or pay anything. Twelve of the thirteen languages are machine translations that no fluent speaker has reviewed yet. Haqdaar is not affiliated with Haqdarshak.
 
 ## Quick start
 
