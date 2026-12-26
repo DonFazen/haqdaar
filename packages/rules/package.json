@@ -1,0 +1,30 @@
+{
+  "name": "haqdaar-rules",
+  "version": "0.1.0",
+  "description": "Eligibility rules for 11 Indian central government schemes, each with its official source and the date it was checked. A pure function: no network, no AI.",
+  "keywords": ["india", "government-schemes", "eligibility", "welfare", "civic-tech", "rules-engine"],
+  "homepage": "https://github.com/waazy-w/haqdaar/tree/main/packages/rules#readme",
+  "bugs": "https://github.com/waazy-w/haqdaar/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/waazy-w/haqdaar.git",
+    "directory": "packages/rules"
+  },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "prepack": "node build.mjs"
+  },
+  "dependencies": {
+    "zod": "^4.4.3"
+  }
+}

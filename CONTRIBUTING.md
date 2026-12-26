@@ -115,12 +115,13 @@ Before you open a pull request, run what CI runs:
 
 ```bash
 npm test
+npm run test:rules
 npm run typecheck
 npm run lint
 npm run build
 ```
 
-The build downloads fonts from Google, so it needs the internet. The tests don't.
+The build downloads fonts from Google, and `test:rules` installs the [rules package](packages/rules/) in an empty project, so both need the internet. `npm test` doesn't.
 
 Read [docs/architecture.md](docs/architecture.md) first. A few rules don't bend:
 

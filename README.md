@@ -61,6 +61,10 @@ It covers eleven central government schemes:
 
 Answers are never stored or logged. With a key set, some facts derived from them are sent to the Anthropic API: read [exactly what is sent](docs/privacy.md).
 
+## Use the rules in your own project
+
+The rules and the function that checks them are also a small package, [`haqdaar-rules`](packages/rules/), built from the same files the app uses. It is not on npm yet; its README shows how to build and install it.
+
 ## Learn more
 
 - [Architecture](docs/architecture.md): the rules engine, the explanation layer, fonts, right-to-left layout, rate limiting

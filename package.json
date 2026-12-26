@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:rules": "vitest run --config packages/rules/vitest.config.ts",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },

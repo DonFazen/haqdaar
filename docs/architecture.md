@@ -108,6 +108,17 @@ here with an upper age of 59, taken from that portal's home page. The Press Info
 gives ₹300 up to 79 and ₹500 from 80, so there is no upper limit. The research notes for both
 schemes record the correction.
 
+## The rules as a package
+
+[`packages/rules/`](../packages/rules/) turns `evaluate()`, the rule files and the answers schema
+into an npm package, `haqdaar-rules`. It holds no rules of its own: its `index.ts` re-exports
+from `lib/`, and `build.mjs` compiles whatever that reaches, so a rule added to
+`lib/rules/index.ts` is in both the app and the package. The build stops if that code imports
+anything except zod or uses a browser or Node API.
+
+`npm run test:rules` packs it, installs it in an empty project and checks that it gives the same
+answers as the app. CI runs this on every pull request.
+
 ## Fonts and right-to-left support
 
 `app/layout.tsx` loads one `next/font/google` Noto Sans family per script in the roster —

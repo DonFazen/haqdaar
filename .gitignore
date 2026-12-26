@@ -19,6 +19,9 @@
 
 # production
 /build
+/packages/rules/dist/
+/packages/rules/LICENSE
+/haqdaar-rules-*.tgz
 
 # misc
 .DS_Store
