@@ -1,6 +1,10 @@
 import type { Scheme } from "@/lib/rules/types";
+import bn from "./bn-IN";
 import hi from "./hi-IN";
+import mr from "./mr-IN";
+import ta from "./ta-IN";
 import te from "./te-IN";
+import ur from "./ur-IN";
 
 /**
  * Translations of the scheme details, keyed by the exact English text in `lib/rules/`.
@@ -18,8 +22,12 @@ export const SCHEME_TRANSLATIONS: Record<
     text: Record<string, string>;
   }
 > = {
+  "bn-IN": { reviewed: false, text: bn },
   "hi-IN": { reviewed: false, text: hi },
+  "mr-IN": { reviewed: false, text: mr },
+  "ta-IN": { reviewed: false, text: ta },
   "te-IN": { reviewed: false, text: te },
+  "ur-IN": { reviewed: false, text: ur },
 };
 
 export const ASK_ABOUT_SCHEME = "Take your papers there and ask about {scheme}.";

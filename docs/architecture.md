@@ -63,9 +63,9 @@ offline.
 ## Scheme details in other languages
 
 The rule files are the English source of truth. [`content/schemes/`](../content/schemes/) holds
-translations of their words, today for Telugu and Hindi, keyed by the exact English line. If a
-rule's wording changes, its old translation no longer matches and the card shows the new English
-rather than an out-of-date translation.
+translations of their words, today for Bengali, Hindi, Marathi, Tamil, Telugu and Urdu, keyed by
+the exact English line. If a rule's wording changes, its old translation no longer matches and the
+card shows the new English rather than an out-of-date translation.
 
 Translation happens after `evaluate()` has decided, and only touches words. Tests check that
 every language gets the same outcomes, and that every number, amount, percentage, date, web
@@ -167,6 +167,11 @@ card, marital status, the yes/no questions, and the state list) and the state li
 scrollable container use Tailwind's logical properties (`text-start`, `pe-1`) rather than
 physical ones (`text-left`, `pr-1`), so they mirror correctly under `dir="rtl"` too, with no
 behavior change for the other twelve left-to-right languages.
+
+Numbers need more care. After an Urdu word, a browser lays out the parts of a number from the
+right, so "₹3,000" shows as "3,000₹" and a phone number's groups change places. On the results
+cards, [`lib/isolateNumbers.ts`](../lib/isolateNumbers.ts) puts invisible marks around amounts,
+percentages and phone numbers so that each stays in one piece.
 
 ## Rate limiting
 

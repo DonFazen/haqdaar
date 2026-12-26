@@ -27,14 +27,18 @@ All twelve languages except English were translated by a computer. The app tells
 | Kannada | [kn-IN.ts](content/i18n/kn-IN.ts) | Telugu | [te-IN.ts](content/i18n/te-IN.ts) |
 | Malayalam | [ml-IN.ts](content/i18n/ml-IN.ts) | Urdu | [ur-IN.ts](content/i18n/ur-IN.ts) |
 
-**Telugu and Hindi have a second file**, with the details of each scheme: what you get, the papers to carry, where to go and why people are turned away. These matter most, because people act on them.
+**Six languages have a second file**, with the details of each scheme: what you get, the papers to carry, where to go and why people are turned away. These matter most, because people act on them.
 
 | Language | Scheme details |
 |---|---|
+| Bengali | [content/schemes/bn-IN.ts](content/schemes/bn-IN.ts) |
 | Hindi | [content/schemes/hi-IN.ts](content/schemes/hi-IN.ts) |
+| Marathi | [content/schemes/mr-IN.ts](content/schemes/mr-IN.ts) |
+| Tamil | [content/schemes/ta-IN.ts](content/schemes/ta-IN.ts) |
 | Telugu | [content/schemes/te-IN.ts](content/schemes/te-IN.ts) |
+| Urdu | [content/schemes/ur-IN.ts](content/schemes/ur-IN.ts) |
 
-In the other languages the scheme details still appear in English. See [Translate the scheme details](#translate-the-scheme-details) to add one.
+In the other six languages the scheme details still appear in English. See [Translate the scheme details](#translate-the-scheme-details) to add one.
 
 ### Steps
 
@@ -137,7 +141,7 @@ This project uses a recent Next.js. If something looks unfamiliar, the matching 
 
 1. Copy [`content/schemes/te-IN.ts`](content/schemes/te-IN.ts) to `content/schemes/<code>.ts` and translate the line under each English line. Keep the "Native-speaker reviewed: NO" line at the top.
 2. Register it in [`content/schemes/index.ts`](content/schemes/index.ts) with `reviewed: false`.
-3. Add the language's month names, its word for "lakh" and its script to [`tests/schemeTranslations.test.ts`](tests/schemeTranslations.test.ts). The tests then compare every amount, age, percentage, date and web address with the English.
+3. Add the language's month names, its word for "lakh", its script and its digit zero to [`tests/schemeTranslations.test.ts`](tests/schemeTranslations.test.ts). The tests then compare every amount, age, percentage, date and web address with the English.
 
 ### Adding a language
 

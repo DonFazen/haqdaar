@@ -21,13 +21,32 @@ import type { Answers } from "@/lib/answers";
 const MONTHS: Record<string, string[]> = {
   "en-IN": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   "hi-IN": ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+  "bn-IN": ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"],
+  "mr-IN": ["जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"],
+  "ta-IN": ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"],
   "te-IN": ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"],
+  "ur-IN": ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"],
 };
-const LAKH: Record<string, string> = { "en-IN": "lakh", "hi-IN": "लाख", "te-IN": "లక్ష" };
-const SCRIPT: Record<string, RegExp> = { "hi-IN": /\p{Script=Devanagari}/u, "te-IN": /\p{Script=Telugu}/u };
+const LAKH: Record<string, string> = {
+  "en-IN": "lakh", "bn-IN": "লক্ষ", "hi-IN": "लाख", "mr-IN": "लाख", "ta-IN": "லட்ச", "te-IN": "లక్ష", "ur-IN": "لاکھ",
+};
+const SCRIPT: Record<string, RegExp> = {
+  "bn-IN": /\p{Script=Bengali}/u,
+  "hi-IN": /\p{Script=Devanagari}/u,
+  "mr-IN": /\p{Script=Devanagari}/u,
+  "ta-IN": /\p{Script=Tamil}/u,
+  "te-IN": /\p{Script=Telugu}/u,
+  "ur-IN": /\p{Script=Arabic}/u,
+};
+
+/** The digit zero in each script above. Its other nine digits follow it in order. */
+const ZEROS = ["०", "০", "௦", "౦", "۰", "٠"];
 
 const asciiDigits = (s: string) =>
-  s.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966)).replace(/[౦-౯]/g, (d) => String(d.charCodeAt(0) - 0x0c66));
+  s.replace(/\p{Nd}/gu, (d) => {
+    const value = ZEROS.map((zero) => d.charCodeAt(0) - zero.charCodeAt(0)).find((n) => n >= 0 && n <= 9);
+    return value === undefined ? d : String(value);
+  });
 
 /** Everything in a line that must survive translation: every number with its ₹, % or "lakh"
  * attached, months, web addresses and abbreviations. Sorted, since word order differs. */
@@ -99,6 +118,14 @@ describe.each(Object.keys(SCHEME_TRANSLATIONS))("scheme translations: %s", (lang
     expect(text[ASK_ABOUT_SCHEME].split("{scheme}")).toHaveLength(2);
   });
 
+  it("ends each next step with one full stop", () => {
+    for (const scheme of SCHEMES) {
+      const determination = { schemeId: scheme.id, outcome: "qualifies" as const, failed: [], blocking: null };
+      const { nextStep } = stubExplanation({ scheme, determination, langCode: lang });
+      expect(nextStep, scheme.id).not.toMatch(/[.।۔]\s*[.।۔]/);
+    }
+  });
+
   it("states its review status in the file and on screen", () => {
     const file = readFileSync(`content/schemes/${lang}.ts`, "utf8");
     const header = file.match(/^\/\/ Native-speaker reviewed: (YES|NO)\b/);
@@ -122,7 +149,11 @@ describe("the checks above catch real mistakes", () => {
   });
 
   it("reads numbers written in the language's own digits", () => {
-    expect(facts("₹१,०००", "hi-IN")).toEqual(facts("₹1,000", "en-IN"));
+    for (const [amount, lang] of [
+      ["₹१,०००", "hi-IN"], ["₹১,০০০", "bn-IN"], ["₹௧,௦௦௦", "ta-IN"], ["₹౧,౦౦౦", "te-IN"], ["₹۱,۰۰۰", "ur-IN"],
+    ]) {
+      expect(facts(amount, lang), lang).toEqual(facts("₹1,000", "en-IN"));
+    }
   });
 });
 
@@ -135,9 +166,9 @@ describe("falling back to English", () => {
   });
 
   it("shows the English for a language without scheme translations", () => {
-    expect(lines(localizeScheme(SCHEMES[0], "ta-IN"))).toEqual(lines(SCHEMES[0]));
+    expect(lines(localizeScheme(SCHEMES[0], "gu-IN"))).toEqual(lines(SCHEMES[0]));
     expect(schemeText("xx-XX", "Aadhaar card")).toBe("Aadhaar card");
-    expect(translationNote("ta-IN")).toBeUndefined();
+    expect(translationNote("gu-IN")).toBeUndefined();
     expect(translationNote("en-IN")).toBeUndefined();
   });
 });

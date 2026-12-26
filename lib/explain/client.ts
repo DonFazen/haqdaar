@@ -52,7 +52,7 @@ export function stubNextStep(input: ExplainInput): string {
     // the Apply through your Gram Panchayat… and ask about…" is what that produced. Read
     // it as its own sentence and follow it with the instruction.
     const office = scheme.office.trim();
-    const officeSentence = /[.!?।]$/.test(office) ? office : `${office}.`;
+    const officeSentence = /[.!?।۔]$/.test(office) ? office : `${office}.`;
     const ask = schemeText(langCode, ASK_ABOUT_SCHEME).replace("{scheme}", () => scheme.name);
     return `${officeSentence} ${ask}`;
   }

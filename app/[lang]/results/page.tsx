@@ -103,8 +103,9 @@ export default function ResultsPage() {
     );
   }
 
+  // `wrap-anywhere`: some Tamil words are wider than a small phone, and would be cut off.
   return (
-    <div dir={dir} className="frame px-5 py-10 sm:px-8">
+    <div dir={dir} className="frame wrap-anywhere px-5 py-10 sm:px-8">
       {/*
         Two columns from `lg` up. The title, the print action and the standing disclaimer
         are the page's fixed furniture and stay in view in a sticky rail; the cards — the
