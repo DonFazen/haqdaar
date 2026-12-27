@@ -2,7 +2,7 @@
 
 **Find out which Indian government schemes you may qualify for, in your language. No login, nothing stored, every rule cites its source.**
 
-### [Try it: haqdaar-theta.vercel.app](https://haqdaar-theta.vercel.app)
+### [Try it: sattiku.github.io/haqdaar](https://sattiku.github.io/haqdaar/)
 
 ![Haqdaar's results screen in English, listing schemes with the papers to carry and the office to visit](docs/images/results.png)
 
