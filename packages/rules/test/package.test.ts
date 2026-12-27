@@ -76,11 +76,11 @@ const people: Record<string, Answers> = {
 
 /** A project that uses the package. Compiled to check the published types, never run. */
 const consumer = `
-import { AnswersSchema, SCHEMES, evaluate } from "haqdaar-rules";
+import { AnswersSchema, SCHEMES, evaluate, schemesForState } from "haqdaar-rules";
 import type { Answers, Criterion, Determination, Outcome, Scheme, Source } from "haqdaar-rules";
 
 const answers: Answers = AnswersSchema.parse({});
-const results: Determination[] = evaluate(answers, SCHEMES);
+const results: Determination[] = evaluate(answers, schemesForState(SCHEMES, answers.stateCode));
 export const outcome: Outcome = results[0].outcome;
 export const blocking: Criterion | null = results[0].blocking;
 export const scheme: Scheme = SCHEMES[0];
@@ -100,7 +100,9 @@ const plain = (value: unknown) => JSON.parse(JSON.stringify(value));
 
 describe("the installed haqdaar-rules package", () => {
   it("exports exactly what the README describes", () => {
-    expect(Object.keys(installed).sort()).toEqual(["AnswersSchema", "SCHEMES", "evaluate"]);
+    expect(Object.keys(installed).sort()).toEqual([
+      "AnswersSchema", "SCHEMES", "evaluate", "schemesForState",
+    ]);
   });
 
   it("carries the app's schemes, sources and dates unchanged", () => {

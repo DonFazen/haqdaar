@@ -23,7 +23,7 @@ Then, in your own project, run `npm install` with the path to the `haqdaar-rules
 ## Example
 
 ```js
-import { AnswersSchema, SCHEMES, evaluate } from "haqdaar-rules";
+import { AnswersSchema, SCHEMES, evaluate, schemesForState } from "haqdaar-rules";
 
 // A made-up person. parse() throws if an answer is missing or out of range.
 const answers = AnswersSchema.parse({
@@ -39,8 +39,10 @@ const answers = AnswersSchema.parse({
   stateCode: "KA",
 });
 
-for (const result of evaluate(answers, SCHEMES)) {
-  const scheme = SCHEMES.find((s) => s.id === result.schemeId);
+const schemes = schemesForState(SCHEMES, answers.stateCode);
+
+for (const result of evaluate(answers, schemes)) {
+  const scheme = schemes.find((s) => s.id === result.schemeId);
   console.log(`${result.outcome}: ${scheme.name}`);
   if (result.outcome === "qualifies") {
     console.log(`  Source: ${scheme.sources[0].url} (checked ${scheme.sources[0].checkedOn})`);
@@ -50,9 +52,11 @@ for (const result of evaluate(answers, SCHEMES)) {
 
 `evaluate` does not check its input, so pass answers through `AnswersSchema` first.
 
+`evaluate` does not look at the state either. `schemesForState` keeps the central schemes and those of the given state. Every scheme is central today, but use it anyway, so that a state scheme added later never reaches people in other states. The state codes are in [`lib/states.ts`](https://github.com/sattiku/haqdaar/blob/main/lib/states.ts). `AnswersSchema` does not check that a code is one of them.
+
 ## What you get back
 
-One result for each scheme, in the same order:
+One result for each scheme you pass in, in the same order:
 
 | `outcome` | Meaning |
 |---|---|
@@ -73,7 +77,7 @@ The types `Answers`, `Scheme`, `Criterion`, `Source`, `Outcome` and `Determinati
 ## Limits
 
 - **Rules change.** An installed version does not update itself. `checkedOn` tells you how old a rule is, not whether it is still right.
-- **Central schemes only.** States run their own schemes and often add to these amounts. No rule uses `stateCode` yet.
+- **Central schemes only.** States run their own schemes and often add to these amounts. `schemesForState` is ready for them, but none is included yet.
 - **Ten answers are not a full application.** Offices check things this package doesn't ask about, such as the official BPL list, income tax and land records. A ration card stands in for the BPL list here.
 - **Not legal or financial advice**, and not connected to any government body.
 

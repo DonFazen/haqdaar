@@ -3,7 +3,8 @@ import { AnswersSchema } from "@/lib/answers";
 import { evaluate } from "@/lib/engine/evaluate";
 import { resultsFor } from "@/lib/explain/results";
 import { LANGUAGES } from "@/lib/languages";
-import { SCHEMES } from "@/lib/rules";
+import { SCHEMES as ALL_SCHEMES } from "@/lib/rules";
+import { schemesForState } from "@/lib/rules/forState";
 
 const answers = AnswersSchema.parse({
   ageYears: 67,
@@ -18,10 +19,12 @@ const answers = AnswersSchema.parse({
   stateCode: "KA",
 });
 
+const SCHEMES = schemesForState(ALL_SCHEMES, answers.stateCode);
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("resultsFor", () => {
-  it("returns one result for every scheme in the registry", async () => {
+  it("returns one result for every scheme open to the person's state", async () => {
     const results = await resultsFor(answers, "en-IN");
     expect(results.map((r) => r.schemeId).sort()).toEqual(SCHEMES.map((s) => s.id).sort());
   });

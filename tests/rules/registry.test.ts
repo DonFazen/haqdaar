@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { SCHEMES } from "@/lib/rules";
+import { INDIAN_STATES } from "@/lib/states";
 import type { Answers } from "@/lib/answers";
 
 /** Every answer set to the most permissive value, so an age sweep isolates the age test. */
@@ -35,6 +36,14 @@ describe("scheme registry", () => {
     for (const s of SCHEMES) {
       expect(s.criteria.length, `${s.id} has no criteria`).toBeGreaterThan(0);
       expect(s.sources.length, `${s.id} has no source`).toBeGreaterThan(0);
+    }
+  });
+
+  it("gives every state scheme a known state code, and no central scheme one", () => {
+    const codes = INDIAN_STATES.map((s) => s.code);
+    for (const s of SCHEMES) {
+      if (s.authority === "state") expect(codes, s.id).toContain(s.stateCode);
+      else expect(s.stateCode, s.id).toBeUndefined();
     }
   });
 

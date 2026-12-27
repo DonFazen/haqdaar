@@ -104,7 +104,7 @@ If you can't write code, open a ["New scheme"](https://github.com/sattiku/haqdaa
 
 If a value can't be verified, leave the scheme unregistered and say so in the pull request.
 
-**State schemes:** no state scheme exists yet, and results are not filtered by state. The first one needs a small change so that people in other states don't see it. Please open an issue before you start.
+**State schemes:** set `authority: "state"` and `stateCode` to the state's code from [`lib/states.ts`](lib/states.ts). Only people who choose that state get a result for it, and the home page shows the state's name beside it. A central scheme has no `stateCode`. No state scheme is registered yet, so please open an issue before you start.
 
 ## Improve the code
 

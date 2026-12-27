@@ -4,11 +4,13 @@ import { evaluate } from "@/lib/engine/evaluate";
 import { explanationFor } from "@/lib/explain/explanation";
 import type { SchemeResult } from "@/lib/resultsStore";
 import { SCHEMES } from "@/lib/rules";
+import { schemesForState } from "@/lib/rules/forState";
 
 const ORDER = { qualifies: 0, near_miss: 1, not_eligible: 2 } as const;
 
 /**
- * One result per scheme, the ones the person appears to qualify for first.
+ * One result for each central scheme and each scheme of the person's own state, the ones they
+ * appear to qualify for first.
  *
  * This runs on the person's own device. The only thing it may fetch is the translation file for
  * `langCode`, so no answer is ever sent anywhere.
@@ -16,8 +18,10 @@ const ORDER = { qualifies: 0, near_miss: 1, not_eligible: 2 } as const;
 export async function resultsFor(answers: Answers, langCode: string): Promise<SchemeResult[]> {
   const text = await loadSchemeText(langCode);
 
-  const results = evaluate(answers, SCHEMES).map((determination): SchemeResult => {
-    const scheme = SCHEMES.find((s) => s.id === determination.schemeId)!;
+  const schemes = schemesForState(SCHEMES, answers.stateCode);
+
+  const results = evaluate(answers, schemes).map((determination): SchemeResult => {
+    const scheme = schemes.find((s) => s.id === determination.schemeId)!;
     return {
       schemeId: scheme.id,
       outcome: determination.outcome,

@@ -3,6 +3,7 @@ import LanguageGrid from "@/components/LanguageGrid";
 import HeroArt from "@/components/HeroArt";
 import Reveal from "@/components/Reveal";
 import { SCHEMES } from "@/lib/rules";
+import { INDIAN_STATES } from "@/lib/states";
 import { ArrowDown, Link2, ShieldCheck, Lock, Landmark } from "lucide-react";
 import {
   HERO,
@@ -184,6 +185,11 @@ export default function Home() {
                 <h3 className="mt-3 text-base font-semibold leading-snug text-text">
                   {scheme.name}
                 </h3>
+                {scheme.stateCode && (
+                  <p className="mt-1 text-sm text-text-muted">
+                    {INDIAN_STATES.find((s) => s.code === scheme.stateCode)?.name}
+                  </p>
+                )}
               </li>
             ))}
           </ul>

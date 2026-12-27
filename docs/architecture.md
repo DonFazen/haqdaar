@@ -27,6 +27,10 @@ amount, required documents, where to apply, common rejection reasons, and its of
 source citations. None of that is generated — it is researched and written by a person and
 reviewed like any other code change.
 
+**State schemes go only to their own state.** `evaluate()` does not look at where a person lives.
+Before it runs, [`schemesForState()`](../lib/rules/forState.ts) keeps the central schemes and those
+whose `stateCode` is the state the person chose. Every scheme registered today is central.
+
 **The wording cannot change a decision that has already been made.** Once `evaluate()` has
 produced a determination, [`lib/explain/explanation.ts`](../lib/explain/explanation.ts) builds the
 card's text from the scheme's own fields: headline, what you get, documents, where to go, why
