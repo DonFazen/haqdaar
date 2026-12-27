@@ -94,9 +94,9 @@ export default function SchemeCard({ result, langCode }: SchemeCardProps) {
 
   return (
     <article className="card card-feature overflow-hidden">
-      <div className={`flex gap-4 ${style.band}`}>
+      <div className={`flex gap-2 sm:gap-4 ${style.band}`}>
         <div className={`w-2 shrink-0 ${style.rail}`} aria-hidden="true" />
-        <div className="min-w-0 flex-1 py-6 pe-6">
+        <div className="min-w-0 flex-1 py-6 pe-2 sm:pe-6">
           <h3 className="font-display text-2xl font-bold leading-tight text-text sm:text-3xl">
             {show(explanation.headline)}
           </h3>
@@ -106,7 +106,7 @@ export default function SchemeCard({ result, langCode }: SchemeCardProps) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-5 p-5 sm:p-7">
+      <div className="flex flex-col gap-5 px-2 py-5 sm:p-7">
         {explanation.documents.length > 0 && (
           <section>
             <h4 className="mb-3 flex items-center gap-2.5 text-lg font-bold text-text-muted">
@@ -175,7 +175,7 @@ export default function SchemeCard({ result, langCode }: SchemeCardProps) {
         )}
 
         {stateTopUpPossible && (
-          <p className="flex gap-3 rounded-[var(--radius-lg)] bg-neutral-soft p-4 text-xl leading-relaxed text-text-muted">
+          <p className="flex gap-3 rounded-[var(--radius-lg)] bg-neutral-soft px-2 py-4 text-xl leading-relaxed text-text-muted sm:px-4">
             <Plus aria-hidden="true" className="mt-1 size-[1.25rem] shrink-0 text-text-faint" />
             <span>{t(langCode, "results.stateTopUp")}</span>
           </p>
@@ -194,7 +194,7 @@ export default function SchemeCard({ result, langCode }: SchemeCardProps) {
         back to this page, checked on this date. The print stylesheet spells the URL out
         beside the link, since a printed link cannot be tapped.
       */}
-      <div className="flex flex-col gap-2 border-t border-border bg-bg-elevated px-5 py-4 sm:px-7">
+      <div className="flex flex-col gap-2 border-t border-border bg-bg-elevated px-2 py-4 sm:px-7">
         {sources.map((source, index) => (
           <p key={source.url} className="text-lg leading-relaxed text-text-muted">
             <a

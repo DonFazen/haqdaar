@@ -63,14 +63,16 @@ export default function Question({
   const pct = Math.round((step / stepTotal) * 100);
 
   return (
-    <div dir={dir} className="frame flex flex-1 flex-col px-5 py-6 sm:px-8">
+    // `wrap-anywhere`, and little side padding on phones: some Tamil and Malayalam words are
+    // wider than a small phone.
+    <div dir={dir} className="frame flex flex-1 flex-col wrap-anywhere px-2 py-6 sm:px-8">
       <div className="measure flex w-full flex-1 flex-col">
         <div className="mb-6">
           <div className="mb-2 flex items-center justify-between gap-4">
             {/* Announced on every advance, not just drawn. */}
             <p
               aria-live="polite"
-              className="font-display text-base font-bold tabular-nums text-text-muted"
+              className="shrink-0 font-display text-base font-bold tabular-nums text-text-muted"
             >
               <bdi dir="ltr">
                 {step} / {stepTotal}
@@ -110,10 +112,10 @@ export default function Question({
           </button>
         )}
 
-        <div className="card card-feature step-enter flex flex-1 flex-col p-6 sm:p-9">
+        <div className="card card-feature step-enter flex flex-1 flex-col px-2 py-6 sm:p-9">
           <h1
             id="question-label"
-            className="font-display text-center text-[1.875rem] font-bold leading-tight text-text sm:text-4xl"
+            className="-mx-1 font-display text-center text-[1.875rem] font-bold leading-tight text-text sm:mx-0 sm:text-4xl"
           >
             {label}
           </h1>

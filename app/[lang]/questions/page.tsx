@@ -12,6 +12,29 @@ import { loadSchemeText } from "@/content/schemes";
 
 type PartialAnswers = Partial<Answers>;
 
+/** Longer than the gap in a double tap, shorter than the time to read and answer a question. */
+const DOUBLE_TAP_MS = 400;
+
+/**
+ * Call when the screen changes under the person's finger. The second tap of a double tap would
+ * land on whatever is there now and answer a question they have not seen, so drop it.
+ *
+ * It listens on the window because the next screen may be the results page. Each tap is judged by
+ * when it happened (`timeStamp`), not when a slow phone got round to handling it. A click made
+ * with the keyboard has a `detail` of 0 and always goes through.
+ */
+function ignoreDoubleTap() {
+  const changedAt = performance.now();
+  const drop = (e: MouseEvent) => {
+    if (e.detail > 0 && e.timeStamp - changedAt < DOUBLE_TAP_MS) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+  window.addEventListener("click", drop, true);
+  setTimeout(() => window.removeEventListener("click", drop, true), DOUBLE_TAP_MS * 5);
+}
+
 /**
  * The rules and scheme texts, kept out of the page's own JavaScript so that the first question
  * works sooner on a slow phone.
@@ -73,7 +96,7 @@ function prevVisibleIndex(from: number, answers: PartialAnswers): number | null 
 }
 
 const CHOICE_BUTTON_CLASS =
-  "pop flex min-h-[3.75rem] w-full items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-border bg-surface px-5 py-4 text-start text-xl text-text shadow-[var(--shadow-sm)] hover:border-border-strong data-[selected=true]:border-accent data-[selected=true]:bg-accent-soft data-[selected=true]:font-semibold data-[selected=true]:text-text data-[selected=true]:shadow-[var(--shadow-pop)]";
+  "pop flex min-h-[3.75rem] w-full items-center justify-between gap-2 rounded-[var(--radius-lg)] border border-border bg-surface px-2 py-4 text-start text-xl text-text shadow-[var(--shadow-sm)] hover:border-border-strong sm:gap-3 sm:px-5 data-[selected=true]:border-accent data-[selected=true]:bg-accent-soft data-[selected=true]:font-semibold data-[selected=true]:text-text data-[selected=true]:shadow-[var(--shadow-pop)]";
 
 /** A radio-style group of large tap targets. Selecting an option advances immediately —
  * for a one-question-per-screen flow, the tapped option is the one big action for that
@@ -124,7 +147,7 @@ function NumberField({
   onChange: (value: string) => void;
   dir: "ltr" | "rtl";
   /**
-   * Shown inside the field, after the number. Land is the reason this exists: "3" is
+   * Shown beside the field, or under it on a phone. Land is the reason this exists: "3" is
    * meaningless when land is counted in bighas, gunthas, kanals or cents depending on
    * where you live, so the unit has to be visible while the number is being typed, not
    * only in the question above it.
@@ -163,7 +186,7 @@ function NumberField({
       dir={dir}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="min-h-[4.5rem] w-full rounded-[var(--radius-lg)] border border-border bg-surface px-5 py-4 text-center text-4xl font-extrabold tabular-nums text-text shadow-[var(--shadow-sm)] transition-colors hover:border-border-strong focus:border-accent"
+      className="min-h-[4.5rem] w-full rounded-[var(--radius-lg)] border border-border bg-surface p-2 text-center text-4xl font-extrabold tabular-nums text-text shadow-[var(--shadow-sm)] transition-colors hover:border-border-strong focus:border-accent sm:px-5 sm:py-4"
       aria-labelledby="question-label"
     />
   );
@@ -171,9 +194,10 @@ function NumberField({
   if (!unit) return field;
 
   return (
-    <div className="flex items-stretch gap-3">
-      <div className="min-w-0 flex-1">{field}</div>
-      <span className="flex min-h-[4.5rem] shrink-0 items-center rounded-[var(--radius-lg)] border border-border bg-neutral-soft px-5 text-xl font-medium text-text-muted">
+    // Under the box on a phone, where there is no room for both side by side.
+    <div className="flex flex-col items-stretch gap-1 sm:flex-row sm:gap-3">
+      <div className="min-w-0 sm:flex-1">{field}</div>
+      <span className="flex min-h-11 shrink-0 items-center justify-center rounded-[var(--radius-lg)] border border-border bg-neutral-soft px-5 text-xl font-medium text-text-muted sm:min-h-[4.5rem]">
         {unit}
       </span>
     </div>
@@ -220,6 +244,7 @@ export default function Questionnaire() {
       : () => {
           const prev = prevVisibleIndex(stepIndex, answers);
           if (prev !== null) {
+            ignoreDoubleTap();
             setStepIndex(prev);
             setNumberDraft(null);
           }
@@ -244,6 +269,7 @@ export default function Questionnaire() {
   }
 
   function commitAndAdvance(patch: PartialAnswers) {
+    ignoreDoubleTap();
     const updated = { ...answers, ...patch };
     setAnswers(updated);
     setNumberDraft(null);

@@ -83,7 +83,7 @@ export default function ResultsPage() {
     return (
       <div
         dir={dir}
-        className="measure flex flex-1 flex-col items-center justify-center gap-6 px-5 py-20 text-center"
+        className="measure flex flex-1 flex-col items-center justify-center gap-6 wrap-anywhere px-2 py-20 text-center sm:px-5"
       >
         <h1 className="font-display text-3xl font-extrabold leading-tight text-text">
           {t(langCode, "results.title")}
@@ -105,7 +105,7 @@ export default function ResultsPage() {
 
   // `wrap-anywhere`: some Tamil words are wider than a small phone, and would be cut off.
   return (
-    <div dir={dir} className="frame wrap-anywhere px-5 py-10 sm:px-8">
+    <div dir={dir} className="frame wrap-anywhere px-2 py-10 sm:px-8">
       {/*
         Two columns from `lg` up. The title, the print action and the standing disclaimer
         are the page's fixed furniture and stay in view in a sticky rail; the cards — the
@@ -150,7 +150,7 @@ export default function ResultsPage() {
                   out that way, and matched that way by the tests.
                 */}
                 <div
-                  className={`mb-6 flex items-center gap-3 border-s-4 ps-4 ${GROUP_RAIL[group.outcome]}`}
+                  className={`mb-6 flex items-center gap-2 border-s-4 ps-2 sm:gap-3 sm:ps-4 ${GROUP_RAIL[group.outcome]}`}
                 >
                   <h2 className="font-display text-2xl font-extrabold leading-tight text-text">
                     {t(langCode, group.headingKey)}

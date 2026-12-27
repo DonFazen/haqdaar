@@ -1,5 +1,13 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup, waitFor, within } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import {
+  render,
+  screen,
+  createEvent,
+  fireEvent,
+  cleanup,
+  waitFor,
+  within,
+} from "@testing-library/react";
 
 const push = vi.fn();
 const { langRef } = vi.hoisted(() => ({ langRef: { current: "en-IN" } }));
@@ -284,5 +292,114 @@ describe("§11 question flow affordances", () => {
     fireEvent.change(input, { target: { value: "67" } });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(screen.getByLabelText(/household earn in a month/)).toBeDefined();
+  });
+});
+
+/**
+ * Choosing an answer moves on at once, so the second tap of a double tap used to answer the next
+ * question unseen. Taps here carry a time and a `detail` of 1, as real ones do; `fireEvent.click`
+ * on its own has a `detail` of 0, like a click made with the keyboard.
+ */
+describe("a double tap", () => {
+  // Never goes back between tests: a guard started by one test may still be listening in the next.
+  let now = 1_000_000;
+  beforeEach(() => {
+    now += 1000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Taps an element. False if the tap was dropped. */
+  function tap(element: Element) {
+    const event = createEvent.click(element, { detail: 1 });
+    Object.defineProperty(event, "timeStamp", { value: now });
+    return fireEvent(element, event);
+  }
+  const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
+  const choices = () => within(screen.getByRole("group")).getAllByRole("button");
+  const selected = () => choices().filter((b) => b.getAttribute("aria-pressed") === "true");
+
+  function toRationCard() {
+    render(<Questionnaire />);
+    for (const value of ["67", "1000", "0", "2"]) {
+      fireEvent.change(screen.getByRole("spinbutton"), { target: { value } });
+      fireEvent.click(screen.getByText("Next"));
+    }
+    now += 1000;
+  }
+
+  it("moves on one step at every choice question, and a later tap still answers", () => {
+    toRationCard();
+    // The answer to each question, and the question it must stop at.
+    const steps: [string, RegExp][] = [
+      ["Priority (PHH)", /married, widowed/],
+      ["Widowed", /have a disability certificate/],
+      ["No", /already receive any government pension/],
+      ["No", /Which state/],
+    ];
+    for (const [answer, next] of steps) {
+      tap(screen.getByText(answer));
+      expect(heading()).toMatch(next);
+      now += 250;
+      for (const choice of choices()) tap(choice);
+      expect(heading()).toMatch(next);
+      expect(selected()).toEqual([]);
+      now += 250;
+    }
+    tap(screen.getByText("Karnataka"));
+    expect(selected().map((b) => b.textContent)).toEqual([expect.stringContaining("Karnataka")]);
+  });
+
+  it("on a choice does not press Next on a number question that already has an answer", () => {
+    toRationCard();
+    for (const answer of ["Priority (PHH)", "Widowed", "Yes"]) fireEvent.click(screen.getByText(answer));
+    fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "80" } });
+    fireEvent.click(screen.getByText("Next"));
+    fireEvent.click(screen.getByText("Back"));
+    fireEvent.click(screen.getByText("Back"));
+    now += 1000;
+
+    tap(screen.getByText("Yes"));
+    now += 250;
+    tap(screen.getByText("Next"));
+    expect(heading()).toMatch(/What percentage/);
+  });
+
+  it("on Next or Back moves one step only", () => {
+    toRationCard();
+    tap(screen.getByText("Back"));
+    now += 250;
+    tap(screen.getByText("Back"));
+    expect(heading()).toMatch(/live in your home/);
+
+    now += 500;
+    tap(screen.getByText("Next"));
+    now += 250;
+    tap(choices()[2]);
+    expect(heading()).toMatch(/ration card/);
+  });
+
+  it("on the last button does not press anything on the results page", async () => {
+    toRationCard();
+    for (const answer of ["Priority (PHH)", "Widowed", "No", "No", "Karnataka"]) {
+      fireEvent.click(screen.getByText(answer));
+    }
+    now += 1000;
+    tap(screen.getByText("Show what I can get"));
+    await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+    cleanup(); // the questions are gone, and the results are in their place
+    const link = document.body.appendChild(document.createElement("a"));
+    now += 250;
+    expect(tap(link)).toBe(false);
+    now += 250;
+    expect(tap(link)).toBe(true);
+    link.remove();
+  });
+
+  it("does not hold up answers given with the keyboard", () => {
+    toRationCard();
+    fireEvent.click(screen.getByText("Priority (PHH)"));
+    fireEvent.click(screen.getByText("Widowed"));
+    expect(heading()).toMatch(/have a disability certificate/);
   });
 });
