@@ -3,12 +3,12 @@
 How Haqdaar is put together, and why. For setup, see the [README](../README.md). For how to
 contribute, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-## The architectural rule: the rules decide, the model explains
+## The architectural rule: only the rules decide
 
 This is the single most important thing to understand about how the codebase is put
 together, and every other design choice follows from it.
 
-**Eligibility is decided by deterministic code, never by the language model.**
+**Eligibility is decided by deterministic code, never by a language model.**
 [`lib/engine/evaluate.ts`](../lib/engine/evaluate.ts) is a pure, synchronous function — no
 network call, no model, no clock — that runs a person's answers against a set of
 hand-written rule files in [`lib/rules/`](../lib/rules/) and returns one of three outcomes per
@@ -27,38 +27,36 @@ amount, required documents, where to apply, common rejection reasons, and its of
 source citations. None of that is generated — it is researched and written by a person and
 reviewed like any other code change.
 
-**The language model only explains a decision that has already been made.** Once
-`evaluate()` has produced a determination, [`lib/explain/client.ts`](../lib/explain/client.ts)
-asks Claude to turn the scheme's facts and the determination into a short, sixth-grade-level
-paragraph in the person's language — headline, what you get, documents, where to go, why
-people are rejected, next step. The system prompt is explicit that the model must never
-decide eligibility, never add a scheme, and never state a benefit amount that isn't in the
-input; it may only rephrase what the rules have already produced. A best-effort
-[`verify()`](../lib/explain/verify.ts) pass then checks that deterministically: the document
-checklist must come back with exactly the number of entries the rule file listed (a longer
-list means an invented document, a shorter one a dropped document — either way the rule
-file's own list is restored), and every rupee figure in the benefit text must appear as a
-rupee figure in the rule file's own `benefit` string — the spec's *"the interface never
-renders a benefit amount that is not present in a rule file"* made deterministic rather
-than left to the prompt. Both are count/provenance checks rather than string-identity
-checks, because the model is asked to write in the person's language and a translated line
-can never string-match the English source. Both `explain()` and `verify()` are written so a
-model or network failure can never raise — they fall back to a deterministic template built
-straight from the rule file's own words (`stubExplanation` in `lib/explain/client.ts`),
-never to nothing and never to a made-up answer.
+**The wording cannot change a decision that has already been made.** Once `evaluate()` has
+produced a determination, [`lib/explain/explanation.ts`](../lib/explain/explanation.ts) builds the
+card's text from the scheme's own fields: headline, what you get, documents, where to go, why
+people are rejected, next step. Nothing is generated, so a card can never show an amount or a
+document that is not in a rule file.
 
-This split exists because the two halves have different tolerances for being wrong. Getting
-someone's eligibility wrong can cost them a benefit they were entitled to, or send them to an
-office for nothing — that has to be deterministic and testable. Getting the *phrasing* wrong
-is a clarity problem, not a safety problem — that's exactly the kind of judgment a language
-model is good at, and where rigid template text would read as cold or confusing to someone
-with little schooling.
+An earlier version had a server that could ask Claude to reword each card when an API key was set.
+Both have been removed.
 
-One practical consequence: with no `ANTHROPIC_API_KEY` set (the default for local dev and
-for the whole test suite), `explain()` always takes the stub path. The app still works
-end-to-end and gives correct eligibility answers — the prose is just the rule-file
-sentences, or their stored translation, instead of Claude's rephrasing. This is what makes local development and CI fully
-offline.
+## It all runs in the browser
+
+`npm run build` writes plain files to `out/`, and any static host can serve them. There is no
+server code, so there is nothing to send answers to.
+[`lib/explain/results.ts`](../lib/explain/results.ts) runs the rules on the person's device when
+they finish the last question.
+
+**Loading.** The rules and the scheme translations are not in the first download. The questions
+page fetches the rules, and the translation for its own language only, while the person is answering.
+Together they are about 7 to 19 KB compressed. If that fails, the last button tries again and shows
+an error if it still cannot.
+
+**Language.** Only a root layout may render `<html>`, and one above `[lang]` could not know which
+language to announce. The home page (`app/(home)`) and the languages (`app/[lang]`) are therefore
+separate root layouts, both rendering `app/SiteLayout.tsx`. Next loads a full page when moving
+between root layouts, so links between them are plain `<a>` tags using `pageHref()`. The 404 page
+needs its own document too: `app/global-not-found.tsx`.
+
+**Base path.** `NEXT_PUBLIC_BASE_PATH` is the only setting. Leave it empty at the root of a domain,
+as in local development. GitHub Pages needs `/haqdaar`, which
+[`pages.yml`](../.github/workflows/pages.yml) sets.
 
 ## Scheme details in other languages
 
@@ -121,7 +119,7 @@ answers as the app. CI runs this on every pull request.
 
 ## Fonts and right-to-left support
 
-`app/layout.tsx` loads one `next/font/google` Noto Sans family per script in the roster —
+`app/SiteLayout.tsx` loads one `next/font/google` Noto Sans family per script in the roster —
 Devanagari, Bengali, Tamil, Telugu, Kannada, Gujarati, Malayalam, Gurmukhi (Punjabi), Odia,
 and Arabic (Urdu) — each restricted to its own script subset (no `latin`/`latin-ext`) and to
 the two weights the UI actually uses (400 regular, 700 bold). `app/globals.css` combines
@@ -138,7 +136,7 @@ defaults every font it loads to `preload: true`, which emits an eager fetch hint
 font on *every route*, whether or not that route's page contains any text in that script.
 Left at the default, a Tamil-speaking user on the questionnaire — a page that only ever
 renders Tamil and Latin text — would still eagerly download Odia, Malayalam, Gurmukhi,
-Arabic, and every other script's files too. So `app/layout.tsx` sets `preload: false` on every
+Arabic, and every other script's files too. So `app/SiteLayout.tsx` sets `preload: false` on every
 script family. Only the two Latin fonts, used on every page, are preloaded.
 
 Devanagari was once preloaded as well, because Hindi is the default language. That sent 120 KB
@@ -172,19 +170,3 @@ Numbers need more care. After an Urdu word, a browser lays out the parts of a nu
 right, so "₹3,000" shows as "3,000₹" and a phone number's groups change places. On the results
 cards, [`lib/isolateNumbers.ts`](../lib/isolateNumbers.ts) puts invisible marks around amounts,
 percentages and phone numbers so that each stays in one piece.
-
-## Rate limiting
-
-`/api/explain` makes one Claude call per scheme on every submission (eleven today), so it is
-capped per caller: eight requests a minute, keyed on the forwarded client address, refusing
-with `429` and a `Retry-After` header.
-
-Be clear about what that buys. The counter lives in one serverless instance's memory;
-Vercel runs many and recycles them, so spreading requests across instances defeats it. It
-reliably stops the common cases — a runaway script, an accidental retry loop, one client
-hammering a warm instance — and costs nothing to run. Exact limits need a shared store
-(Vercel KV, Upstash) or the platform's own edge rate limiting, which is the right place
-for it if this ever carries real traffic.
-
-The address is a bucket key only. It is never logged and never stored beyond the counter,
-which drops it when the window expires.

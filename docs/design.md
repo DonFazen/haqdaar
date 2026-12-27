@@ -2,7 +2,8 @@
 
 **Written:** August 2026, before the first version was built. Kept because it explains *why*
 the project is shaped the way it is. Where it differs from the code or the README, the code
-and README are right. In particular, the tool now also covers younger adults and farmers.
+and README are right. In particular, the tool now also covers younger adults and
+farmers, and it no longer uses a language model or a server.
 
 ## The problem
 

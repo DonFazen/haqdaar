@@ -108,7 +108,7 @@ If a value can't be verified, leave the scheme unregistered and say so in the pu
 
 ## Improve the code
 
-You need Node.js 24 (see [`.nvmrc`](.nvmrc)). No API key is needed for anything here.
+You need Node.js 24 (see [`.nvmrc`](.nvmrc)). No API key or server is needed.
 
 ```bash
 npm ci
@@ -125,13 +125,15 @@ npm run lint
 npm run build
 ```
 
+The build writes the site to `out/`. To look at it, run `python3 -m http.server -d out`.
+
 The build downloads fonts from Google, and `test:rules` installs the [rules package](packages/rules/) in an empty project, so both need the internet. `npm test` doesn't.
 
 Read [docs/architecture.md](docs/architecture.md) first. A few rules don't bend:
 
-- **Code decides eligibility. The model only explains.** Nothing a model writes may affect an outcome.
-- **Nothing is stored or logged.** No analytics, no cookies, no answers in URLs or logs.
-- **It must work with no API key**, and tests must never call a real API.
+- **Only the rules decide eligibility.** The wording of a card comes from the rule file or its translation, and may not affect an outcome.
+- **Answers never leave the device.** No analytics, no cookies, no answers in URLs or requests, nothing stored.
+- **It must work as plain files.** The site has no server, so no API routes, middleware or request headers. Tests must not use the network.
 - **Every visible word goes through `content/i18n`**, in all thirteen languages. Mark new machine translations in the pull request.
 - **It must work for its users:** cheap phones, slow connections, screen readers, large text, and right-to-left Urdu. Use `ms-`/`me-`/`text-start`, not `ml-`/`mr-`/`text-left`.
 
@@ -147,7 +149,7 @@ This project uses a recent Next.js. If something looks unfamiliar, the matching 
 
 1. Add a row to `LANGUAGES` in [`lib/languages.ts`](lib/languages.ts) with `nativeSpeakerReviewed: false`.
 2. Create `content/i18n/<code>.ts` with every key from [`keys.ts`](content/i18n/keys.ts), starting with the same "Native-speaker reviewed: NO" comment as the others. Register it in [`content/i18n/index.ts`](content/i18n/index.ts).
-3. If the script is new, add its Noto Sans font in [`app/layout.tsx`](app/layout.tsx) and to `--font-script-stack` in [`app/globals.css`](app/globals.css).
+3. If the script is new, add its Noto Sans font in [`app/SiteLayout.tsx`](app/SiteLayout.tsx) and to `--font-script-stack` in [`app/globals.css`](app/globals.css).
 4. Update the counts in [`tests/languages.test.ts`](tests/languages.test.ts).
 
 ## Pull requests
