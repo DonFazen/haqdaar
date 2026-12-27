@@ -33,7 +33,7 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (.env.example is intentionally tracked as the template)
+# env files
 .env
 .env.local
 .env*.local

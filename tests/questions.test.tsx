@@ -11,10 +11,14 @@ vi.mock("next/navigation", () => ({
 afterEach(() => {
   cleanup();
   push.mockClear();
+  takePendingResults();
   langRef.current = "en-IN";
 });
 
 import Questionnaire from "@/app/[lang]/questions/page";
+import { takePendingResults } from "@/lib/resultsStore";
+import { resultsFor } from "@/lib/explain/results";
+import { SCHEME_TRANSLATIONS } from "@/content/schemes";
 
 /** Walks the four leading numeric steps with fixed, valid values so each test can start
  * from the ration-card step without repeating this boilerplate. */
@@ -78,47 +82,63 @@ describe("questionnaire branching", () => {
     expect(age.value).toBe("72");
   });
 
-  it("posts { answers, langCode } with all ten fields, and disabilityPercent is null (not undefined) when hasDisability is false", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ results: [] }),
-    });
-    const originalFetch = global.fetch;
-    global.fetch = fetchMock as unknown as typeof fetch;
-
-    render(<Questionnaire />);
-    answerLeadingNumericSteps();
+  /** Answers the rest of the form and presses the last button. */
+  function finish() {
     fireEvent.click(screen.getByText("No")); // hasDisability = false, skips the percent step
     fireEvent.click(screen.getByText("No")); // alreadyReceivesGovernmentPension = false
     fireEvent.click(screen.getByText("Karnataka"));
     fireEvent.click(screen.getByText("Show what I can get"));
+  }
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("/api/explain");
-    const body = JSON.parse((init as RequestInit).body as string);
+  it("works out the results from all ten answers without sending them anywhere", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const url = window.location.href;
 
-    expect(Object.keys(body)).toEqual(["answers", "langCode"]);
-    expect(body.langCode).toBe("en-IN");
-    expect(Object.keys(body.answers).sort()).toEqual(
-      [
-        "ageYears",
-        "monthlyHouseholdIncomeInr",
-        "landOwnedAcres",
-        "householdSize",
-        "rationCard",
-        "maritalStatus",
-        "hasDisability",
-        "disabilityPercent",
-        "alreadyReceivesGovernmentPension",
-        "stateCode",
-      ].sort(),
-    );
-    expect(body.answers.hasDisability).toBe(false);
-    expect(body.answers.disabilityPercent).toBeNull();
-    expect("disabilityPercent" in body.answers).toBe(true);
+    render(<Questionnaire />);
+    answerLeadingNumericSteps();
+    finish();
 
-    global.fetch = originalFetch;
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/en-IN/results/"));
+    expect(takePendingResults()).toEqual({
+      langCode: "en-IN",
+      results: await resultsFor(
+        {
+          ageYears: 67,
+          monthlyHouseholdIncomeInr: 1000,
+          landOwnedAcres: 0,
+          householdSize: 2,
+          rationCard: "antyodaya",
+          maritalStatus: "widowed",
+          hasDisability: false,
+          disabilityPercent: null,
+          alreadyReceivesGovernmentPension: false,
+          stateCode: "KA",
+        },
+        "en-IN",
+      ),
+    });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(window.location.href).toBe(url);
+    vi.unstubAllGlobals();
+  });
+
+  it("says so when the results cannot be worked out, and lets the person try again", async () => {
+    SCHEME_TRANSLATIONS["en-IN"] = {
+      reviewed: true,
+      load: () => Promise.reject(new Error("the connection dropped")),
+    };
+    render(<Questionnaire />);
+    answerLeadingNumericSteps();
+    finish();
+
+    expect((await screen.findByRole("alert")).textContent).toMatch(/Please try again/);
+    expect(push).not.toHaveBeenCalled();
+
+    delete SCHEME_TRANSLATIONS["en-IN"];
+    fireEvent.click(screen.getByText("Show what I can get"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/en-IN/results/"));
   });
 });
 

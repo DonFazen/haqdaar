@@ -1,7 +1,7 @@
-import type { Explanation } from "@/lib/explain/client";
+import type { Explanation } from "@/lib/explain/explanation";
 import type { Outcome, Source } from "@/lib/rules/types";
 
-export type ExplainResultItem = {
+export type SchemeResult = {
   schemeId: string;
   outcome: Outcome;
   explanation: Explanation;
@@ -22,12 +22,12 @@ export type ExplainResultItem = {
 };
 
 export type PendingResults = {
-  results: ExplainResultItem[];
+  results: SchemeResult[];
   langCode: string;
 };
 
 /**
- * Passes one /api/explain response from the questionnaire to the results page without
+ * Passes one set of results from the questionnaire to the results page without
  * persisting it anywhere. This is a plain module-level variable, not a browser storage API:
  * it lives only in this JS module's memory for the lifetime of the tab, and Next.js
  * client-side navigation (Link/router.push, no full page reload) keeps that memory intact

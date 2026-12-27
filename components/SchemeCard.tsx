@@ -13,10 +13,10 @@ import { t } from "@/content/i18n";
 import { formatCheckedOn } from "@/lib/formatDate";
 import { isolateNumbers } from "@/lib/isolateNumbers";
 import { getLanguage } from "@/lib/languages";
-import type { ExplainResultItem } from "@/lib/resultsStore";
+import type { SchemeResult } from "@/lib/resultsStore";
 
 type SchemeCardProps = {
-  result: ExplainResultItem;
+  result: SchemeResult;
   langCode: string;
 };
 
@@ -73,9 +73,8 @@ function Section({
  * restatement of what produced this answer, and for a near miss the fact that disqualified
  * them. Without them a near-miss card is visually identical to a qualifying one apart from
  * the section heading it sits under, which is precisely the distinction this tool exists to
- * make. The failed criteria never go through the model. They are translated where
- * `content/schemes` has the language, and are the rule file's English everywhere else —
- * still better than the person not being told why.
+ * make. They are translated where `content/schemes` has the language, and are the rule
+ * file's English everywhere else — still better than the person not being told why.
  */
 export default function SchemeCard({ result, langCode }: SchemeCardProps) {
   const { explanation, sources, stateTopUpPossible, outcome } = result;
@@ -84,10 +83,9 @@ export default function SchemeCard({ result, langCode }: SchemeCardProps) {
   const show = (text: string) => isolateNumbers(text, rtl);
   const style = OUTCOME_STYLE[outcome] ?? OUTCOME_STYLE.not_eligible;
 
-  // With no API key — local dev, the whole test suite, and any offline demo — `nextStep`
-  // for a non-qualifying scheme is built out of the very same criterion descriptions, so
-  // rendering both sections verbatim prints one sentence twice under two headings. Show
-  // `nextStep` only where it actually adds something the rule restatement did not.
+  // `nextStep` for a non-qualifying scheme is built out of the very same criterion
+  // descriptions, so rendering both sections verbatim prints one sentence twice under two
+  // headings. Show `nextStep` only where it adds something the rule restatement did not.
   const nextStep = explanation.nextStep?.trim() ?? "";
   const nextStepAddsSomething =
     nextStep.length > 0 &&

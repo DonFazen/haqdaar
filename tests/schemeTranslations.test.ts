@@ -1,18 +1,18 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import { NextRequest } from "next/server";
-import { POST } from "@/app/api/explain/route";
 import {
   ASK_ABOUT_SCHEME,
   DOES_NOT_APPLY,
   SCHEME_TRANSLATIONS,
   TRANSLATION_NOTE,
+  loadSchemeText,
   localizeScheme,
   schemeText,
   translationNote,
 } from "@/content/schemes";
-import { stubExplanation } from "@/lib/explain/client";
 import { evaluate } from "@/lib/engine/evaluate";
+import { explanationFor } from "@/lib/explain/explanation";
+import { resultsFor } from "@/lib/explain/results";
 import { LANGUAGES } from "@/lib/languages";
 import { SCHEMES } from "@/lib/rules";
 import type { Scheme } from "@/lib/rules/types";
@@ -83,8 +83,9 @@ function lines(scheme: Scheme): string[] {
 const FIXED = [ASK_ABOUT_SCHEME, DOES_NOT_APPLY, TRANSLATION_NOTE];
 const ENGLISH = [...new Set([...SCHEMES.flatMap(lines), ...FIXED])];
 
-describe.each(Object.keys(SCHEME_TRANSLATIONS))("scheme translations: %s", (lang) => {
-  const { reviewed, text } = SCHEME_TRANSLATIONS[lang];
+describe.each(Object.keys(SCHEME_TRANSLATIONS))("scheme translations: %s", async (lang) => {
+  const { reviewed } = SCHEME_TRANSLATIONS[lang];
+  const text = await loadSchemeText(lang);
 
   it("translates every line, and has none left over from an old rule", () => {
     expect(ENGLISH.filter((e) => !text[e]?.trim()), "missing").toEqual([]);
@@ -104,7 +105,7 @@ describe.each(Object.keys(SCHEME_TRANSLATIONS))("scheme translations: %s", (lang
 
   it("keeps the same number of documents, reasons and rules, with no two alike", () => {
     for (const scheme of SCHEMES) {
-      const local = localizeScheme(scheme, lang);
+      const local = localizeScheme(scheme, text);
       for (const field of ["documents", "commonRejections", "criteria"] as const) {
         expect(local[field].length, `${scheme.id} ${field}`).toBe(scheme[field].length);
       }
@@ -121,7 +122,7 @@ describe.each(Object.keys(SCHEME_TRANSLATIONS))("scheme translations: %s", (lang
   it("ends each next step with one full stop", () => {
     for (const scheme of SCHEMES) {
       const determination = { schemeId: scheme.id, outcome: "qualifies" as const, failed: [], blocking: null };
-      const { nextStep } = stubExplanation({ scheme, determination, langCode: lang });
+      const { nextStep } = explanationFor({ scheme, determination, text });
       expect(nextStep, scheme.id).not.toMatch(/[.।۔]\s*[.।۔]/);
     }
   });
@@ -130,7 +131,7 @@ describe.each(Object.keys(SCHEME_TRANSLATIONS))("scheme translations: %s", (lang
     const file = readFileSync(`content/schemes/${lang}.ts`, "utf8");
     const header = file.match(/^\/\/ Native-speaker reviewed: (YES|NO)\b/);
     expect(header?.[1]).toBe(reviewed ? "YES" : "NO");
-    expect(translationNote(lang)).toBe(reviewed ? undefined : text[TRANSLATION_NOTE]);
+    expect(translationNote(lang, text)).toBe(reviewed ? undefined : text[TRANSLATION_NOTE]);
   });
 });
 
@@ -158,18 +159,20 @@ describe("the checks above catch real mistakes", () => {
 });
 
 describe("falling back to English", () => {
-  it("shows the English when a rule's wording is newer than its translation", () => {
+  it("shows the English when a rule's wording is newer than its translation", async () => {
     const changed = { ...SCHEMES[0], benefit: "A brand new benefit." };
-    const local = localizeScheme(changed, "te-IN");
+    const local = localizeScheme(changed, await loadSchemeText("te-IN"));
     expect(local.benefit).toBe("A brand new benefit.");
     expect(local.name).not.toBe(changed.name);
   });
 
-  it("shows the English for a language without scheme translations", () => {
-    expect(lines(localizeScheme(SCHEMES[0], "gu-IN"))).toEqual(lines(SCHEMES[0]));
-    expect(schemeText("xx-XX", "Aadhaar card")).toBe("Aadhaar card");
-    expect(translationNote("gu-IN")).toBeUndefined();
-    expect(translationNote("en-IN")).toBeUndefined();
+  it("shows the English for a language without scheme translations", async () => {
+    const none = await loadSchemeText("gu-IN");
+    expect(none).toEqual({});
+    expect(lines(localizeScheme(SCHEMES[0], none))).toEqual(lines(SCHEMES[0]));
+    expect(schemeText(await loadSchemeText("xx-XX"), "Aadhaar card")).toBe("Aadhaar card");
+    expect(translationNote("gu-IN", none)).toBeUndefined();
+    expect(translationNote("en-IN", none)).toBeUndefined();
   });
 });
 
@@ -188,20 +191,12 @@ const PEOPLE: Answers[] = [
 
 describe("the language never changes the result", () => {
   it("gives every language the same outcomes, sources and counts", async () => {
-    for (const [i, answers] of PEOPLE.entries()) {
+    for (const answers of PEOPLE) {
       const shape = async (langCode: string) => {
-        const res = await POST(
-          new NextRequest("http://localhost/api/explain", {
-            method: "POST",
-            headers: { "x-forwarded-for": `10.0.${i}.${LANGUAGES.findIndex((l) => l.code === langCode)}` },
-            body: JSON.stringify({ answers, langCode }),
-          }),
-        );
-        expect(res.status).toBe(200);
-        const { results } = await res.json();
-        return results.map((r: Record<string, never> & { explanation: Record<string, string[]> }) => [
+        const results = await resultsFor(answers, langCode);
+        return results.map((r) => [
           r.schemeId, r.outcome, r.sources, r.stateTopUpPossible,
-          (r.failedCriteria as string[]).length,
+          r.failedCriteria.length,
           r.explanation.documents.length, r.explanation.whyRejected.length,
         ]);
       };
@@ -210,11 +205,12 @@ describe("the language never changes the result", () => {
     }
   });
 
-  it.each(Object.keys(SCHEME_TRANSLATIONS))("leaves no English sentence on a %s card", (langCode) => {
+  it.each(Object.keys(SCHEME_TRANSLATIONS))("leaves no English sentence on a %s card", async (langCode) => {
+    const text = await loadSchemeText(langCode);
     for (const answers of PEOPLE) {
       for (const determination of evaluate(answers, SCHEMES)) {
         const scheme = SCHEMES.find((s) => s.id === determination.schemeId)!;
-        const e = stubExplanation({ scheme, determination, langCode });
+        const e = explanationFor({ scheme, determination, text });
         for (const line of [e.headline, e.whatYouGet, e.whereToGo, e.nextStep, ...e.documents, ...e.whyRejected]) {
           expect(line).toMatch(SCRIPT[langCode]);
           expect(line, "three English words in a row").not.toMatch(/\b[a-z]{2,} [a-z]{2,} [a-z]{2,}\b/);

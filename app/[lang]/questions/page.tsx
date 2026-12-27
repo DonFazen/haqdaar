@@ -8,8 +8,15 @@ import { getLanguage } from "@/lib/languages";
 import { AnswersSchema, type Answers } from "@/lib/answers";
 import { INDIAN_STATES } from "@/lib/states";
 import { setPendingResults } from "@/lib/resultsStore";
+import { loadSchemeText } from "@/content/schemes";
 
 type PartialAnswers = Partial<Answers>;
+
+/**
+ * The rules and scheme texts, kept out of the page's own JavaScript so that the first question
+ * works sooner on a slow phone.
+ */
+const loadRules = () => import("@/lib/explain/results");
 
 /**
  * One entry per `Answers` field, in the order the person answers them. `disabilityPercent`
@@ -192,6 +199,12 @@ export default function Questionnaire() {
   const [submitting, setSubmitting] = useState(false);
   const [submitFailed, setSubmitFailed] = useState(false);
 
+  // Fetch the rules and this language's scheme texts while the person is answering, so they are
+  // already here at the end. If this fails, `submit` tries again and can report it.
+  useEffect(() => {
+    void Promise.all([loadRules(), loadSchemeText(langCode)]).catch(() => {});
+  }, [langCode]);
+
   const stepId = STEP_IDS[stepIndex];
   const progress = visibleProgress(stepIndex, answers);
   const backLabel = t(langCode, "nav.back");
@@ -221,15 +234,9 @@ export default function Questionnaire() {
     setSubmitting(true);
     setSubmitFailed(false);
     try {
-      const res = await fetch("/api/explain", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ answers: parsed.data, langCode }),
-      });
-      if (!res.ok) throw new Error("request failed");
-      const body = await res.json();
-      setPendingResults({ results: body.results, langCode });
-      router.push(`/${langCode}/results`);
+      const { resultsFor } = await loadRules();
+      setPendingResults({ results: await resultsFor(parsed.data, langCode), langCode });
+      router.push(`/${langCode}/results/`);
     } catch {
       setSubmitting(false);
       setSubmitFailed(true);
@@ -421,7 +428,7 @@ export default function Questionnaire() {
           }
           primary={{
             label: submitting
-              ? t(langCode, "status.sending")
+              ? t(langCode, "status.loading")
               : t(langCode, isLastVisibleStep ? "nav.submit" : "nav.next"),
             disabled: !answers.stateCode || submitting,
             onClick: () => {

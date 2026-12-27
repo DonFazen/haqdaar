@@ -27,6 +27,6 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Static assets and the API route have no `<html>` to label.
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  // Static assets have no `<html>` to label.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
