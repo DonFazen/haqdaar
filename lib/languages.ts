@@ -41,24 +41,3 @@ export function getLanguage(code: string | null): Language {
 export function isSupported(code: string): boolean {
   return BY_CODE.has(code);
 }
-
-/**
- * The request header `middleware.ts` sets and `app/layout.tsx` reads, to get a correct
- * `lang` onto `<html>`. Only a root layout may render `<html>`, and a root layout sits
- * above every dynamic segment, so it cannot see the `[lang]` param itself.
- */
-export const LANG_HEADER = "x-haqdaar-lang";
-
-/**
- * The language a URL path should be announced as. Kept here, as a pure function of the
- * pathname, so it is testable without going near Next's middleware internals.
- *
- * A path with no first segment is `/` — the picker, which renders all thirteen native
- * labels at once and is announced as English. Anything else resolves through
- * `getLanguage`, so the announced language always matches the one the page actually
- * renders, including its existing fallback for an unrecognised code.
- */
-export function languageForPath(pathname: string): string {
-  const firstSegment = pathname.split("/")[1] ?? "";
-  return firstSegment === "" ? "en-IN" : getLanguage(firstSegment).code;
-}

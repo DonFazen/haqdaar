@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowLeft, ArrowRight, Home } from "lucide-react";
 import type { ReactNode } from "react";
+import { pageHref } from "@/lib/config";
 
 type PrimaryAction = {
   label: string;
@@ -76,13 +76,13 @@ export default function Question({
                 {step} / {stepTotal}
               </bdi>
             </p>
-            <Link
-              href="/"
+            <a
+              href={pageHref("/")}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-2 text-base font-medium text-text-faint no-underline hover:text-accent"
             >
               <Home aria-hidden="true" className="size-[1.25rem]" strokeWidth={2} />
               {exitLabel}
-            </Link>
+            </a>
           </div>
           <div
             role="progressbar"

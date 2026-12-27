@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 
-const layout = readFileSync("app/layout.tsx", "utf8");
+const layout = readFileSync("app/SiteLayout.tsx", "utf8");
 const css = readFileSync("app/globals.css", "utf8");
 
 /** The colour the layout gives the browser bar in one colour scheme. */

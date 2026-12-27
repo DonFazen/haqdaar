@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 
-const layout = readFileSync("app/layout.tsx", "utf8");
+const layout = readFileSync("app/SiteLayout.tsx", "utf8");
 
 /**
  * A preloaded font downloads ahead of the JavaScript on every page, in every language. On a

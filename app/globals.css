@@ -10,7 +10,7 @@
  * hardcodes a colour.
  *
  * Resolution order: the `data-theme` attribute wins if set (the toggle), otherwise the
- * system preference decides. `app/layout.tsx` applies the stored choice before first paint
+ * system preference decides. `app/SiteLayout.tsx` applies the stored choice before first paint
  * so the page never flashes the wrong theme.
  */
 

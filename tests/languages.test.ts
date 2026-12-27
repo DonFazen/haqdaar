@@ -5,7 +5,6 @@ import {
   DEFAULT_LANGUAGE_CODE,
   getLanguage,
   isSupported,
-  languageForPath,
 } from "@/lib/languages";
 
 describe("languages", () => {
@@ -47,25 +46,6 @@ describe("languages", () => {
   it("recognises supported codes only", () => {
     expect(isSupported("ta-IN")).toBe(true);
     expect(isSupported("fr-FR")).toBe(false);
-  });
-});
-
-describe("languageForPath", () => {
-  it("announces each localised route as the language it actually renders", () => {
-    expect(languageForPath("/ta-IN/questions")).toBe("ta-IN");
-    expect(languageForPath("/ur-IN/results")).toBe("ur-IN");
-    expect(languageForPath("/hi-IN/questions")).toBe("hi-IN");
-  });
-
-  it("announces the picker as English, since it shows all thirteen scripts at once", () => {
-    expect(languageForPath("/")).toBe("en-IN");
-    expect(languageForPath("")).toBe("en-IN");
-  });
-
-  it("agrees with the page's own fallback for an unrecognised language code", () => {
-    // `/fr-FR/questions` renders in the default language, so it must be announced as the
-    // default language — a mismatch here is worse than either behaviour on its own.
-    expect(languageForPath("/fr-FR/questions")).toBe(DEFAULT_LANGUAGE_CODE);
   });
 });
 

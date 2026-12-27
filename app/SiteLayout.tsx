@@ -14,13 +14,11 @@ import {
   Noto_Sans_Arabic,
 } from "next/font/google";
 import type { ReactNode } from "react";
-import { headers } from "next/headers";
-import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import SiteFooter from "@/components/SiteFooter";
 import { t } from "@/content/i18n";
-import { APP_NAME } from "@/lib/config";
-import { LANG_HEADER, getLanguage } from "@/lib/languages";
+import { APP_NAME, pageHref } from "@/lib/config";
+import { getLanguage } from "@/lib/languages";
 import "./globals.css";
 
 const displaySans = Plus_Jakarta_Sans({
@@ -154,11 +152,6 @@ const SCRIPT_FONT_VARIABLES = [
 ].join(" ");
 
 /**
- * Title and description are generated per request from the locale the middleware
- * resolved, so a Tamil visitor's browser tab, bookmark and shared link are all in Tamil
- * rather than in English. `app.tagline` already exists in all thirteen languages.
- */
-/**
  * Theme colour matches --bg in each theme, so the browser chrome does not fight the page.
  * It lives in `viewport` rather than `metadata` — Next moved it there, and leaving it in
  * metadata emits a build warning and is ignored.
@@ -170,30 +163,34 @@ export const viewport: Viewport = {
   ],
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const requestHeaders = await headers();
-  const langCode = requestHeaders.get(LANG_HEADER) ?? "en-IN";
+/**
+ * Title and description in the page's own language, so a Tamil reader's browser tab, bookmark
+ * and shared link are in Tamil. The icon is `app/favicon.ico`, which Next links by itself with
+ * the base path included.
+ */
+export function siteMetadata(langCode: string): Metadata {
   return {
     title: APP_NAME,
     description: t(langCode, "app.tagline"),
     applicationName: APP_NAME,
-    icons: { icon: "/favicon.ico" },
   };
 }
 
 /**
- * `children` is typed explicitly rather than via Next's generated `LayoutProps<"/">`: that
- * type only exists once `.next/types` has been generated, so a contributor's first
- * `tsc --noEmit` on a fresh checkout failed with "Cannot find name 'LayoutProps'".
+ * The document around every page: `<html>`, fonts, header and footer.
  *
- * `lang` comes from the request header `middleware.ts` sets, because a root layout sits
- * above every dynamic segment and so cannot read the `[lang]` param itself. `dir` stays on
- * the inner wrappers, which already have it.
+ * Only a root layout may render `<html>`, and one above `[lang]` could not know the language, so
+ * a screen reader would read twelve languages with an English voice. The home page and `[lang]`
+ * are therefore separate root layouts that both render this. `dir` stays on the inner wrappers,
+ * which already have it.
  */
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  const requestHeaders = await headers();
-  const langCode = requestHeaders.get(LANG_HEADER) ?? "en-IN";
-
+export default function SiteLayout({
+  langCode,
+  children,
+}: {
+  langCode: string;
+  children: ReactNode;
+}) {
   return (
     <html
       lang={getLanguage(langCode).code}
@@ -224,8 +221,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
         <header className="sticky top-0 z-20 border-b border-border bg-bg/85 backdrop-blur-md">
           <div className="frame flex items-center justify-between gap-4 px-5 py-3 sm:px-8">
-            <Link
-              href="/"
+            <a
+              href={pageHref("/")}
               className="group flex items-center gap-3 no-underline"
               aria-label={APP_NAME}
             >
@@ -257,7 +254,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                   <span lang="en-IN">the one entitled to it</span>
                 </span>
               </span>
-            </Link>
+            </a>
             <ThemeToggle langCode={langCode} />
           </div>
         </header>

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import Home from "@/app/page";
+import Home from "@/app/(home)/page";
 import ResultsPage from "@/app/[lang]/results/page";
 import ThemeToggle from "@/components/ThemeToggle";
 import Question from "@/components/Question";

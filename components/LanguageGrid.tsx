@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ArrowRight, BadgeCheck } from "lucide-react";
+import { pageHref } from "@/lib/config";
 import { LANGUAGES } from "@/lib/languages";
 
 /**
@@ -28,8 +28,8 @@ export default function LanguageGrid({
     >
       {LANGUAGES.map((lang) => (
         <li key={lang.code}>
-          <Link
-            href={`/${lang.code}/questions`}
+          <a
+            href={pageHref(`/${lang.code}/questions/`)}
             lang={lang.code}
             dir={lang.rtl ? "rtl" : "ltr"}
             className="card pop group relative flex h-full min-h-[6rem] flex-col items-center justify-center gap-1 px-4 py-5 text-center no-underline"
@@ -63,7 +63,7 @@ export default function LanguageGrid({
                 strokeWidth={2.5}
               />
             </span>
-          </Link>
+          </a>
         </li>
       ))}
     </ul>

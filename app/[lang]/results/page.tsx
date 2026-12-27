@@ -93,7 +93,7 @@ export default function ResultsPage() {
         </p>
         <button
           type="button"
-          onClick={() => router.push(`/${langCode}/questions`)}
+          onClick={() => router.push(`/${langCode}/questions/`)}
           className="btn-primary sheen pop"
         >
           {t(langCode, "results.empty.action")}
