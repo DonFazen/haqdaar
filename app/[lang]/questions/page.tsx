@@ -22,17 +22,20 @@ const DOUBLE_TAP_MS = 400;
  * It listens on the window because the next screen may be the results page. Each tap is judged by
  * when it happened (`timeStamp`), not when a slow phone got round to handling it. A click made
  * with the keyboard has a `detail` of 0 and always goes through.
+ *
+ * The first later click removes the listener. A timer would outlive the page.
  */
 function ignoreDoubleTap() {
   const changedAt = performance.now();
   const drop = (e: MouseEvent) => {
-    if (e.detail > 0 && e.timeStamp - changedAt < DOUBLE_TAP_MS) {
+    if (e.timeStamp - changedAt >= DOUBLE_TAP_MS) {
+      window.removeEventListener("click", drop, true);
+    } else if (e.detail > 0) {
       e.preventDefault();
       e.stopPropagation();
     }
   };
   window.addEventListener("click", drop, true);
-  setTimeout(() => window.removeEventListener("click", drop, true), DOUBLE_TAP_MS * 5);
 }
 
 /**
