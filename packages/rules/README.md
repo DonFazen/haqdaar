@@ -2,7 +2,7 @@
 
 Eligibility rules for 11 Indian central government schemes, as plain TypeScript data, and a small function that checks a person's answers against them. Every scheme links to the official pages its rules came from, with the date each page was checked.
 
-These are the same rules the [Haqdaar](https://github.com/waazy-w/haqdaar) app uses. It is a pure function: no network, no AI, nothing stored.
+These are the same rules the [Haqdaar](https://github.com/sattiku/haqdaar) app uses. It is a pure function: no network, no AI, nothing stored.
 
 > [!IMPORTANT]
 > **This is not a government service, and its answers are not a final decision.** Please say so in your app too, and tell people to confirm with the local office before they travel or pay anything.
@@ -12,7 +12,7 @@ These are the same rules the [Haqdaar](https://github.com/waazy-w/haqdaar) app u
 It is **not on npm yet**. For now, build it from the repository:
 
 ```bash
-git clone https://github.com/waazy-w/haqdaar.git
+git clone https://github.com/sattiku/haqdaar.git
 cd haqdaar
 npm ci
 npm pack ./packages/rules
@@ -68,7 +68,7 @@ The types `Answers`, `Scheme`, `Criterion`, `Source`, `Outcome` and `Determinati
 
 - Every scheme has `sources`: official pages, each with a `checkedOn` date. Show both to your users.
 - The comment at the top of each rule file explains how the source was read and what was left out. The comments are included in the package.
-- What we could not verify is in the [research notes](https://github.com/waazy-w/haqdaar/tree/main/docs/research).
+- What we could not verify is in the [research notes](https://github.com/sattiku/haqdaar/tree/main/docs/research).
 
 ## Limits
 
@@ -77,8 +77,8 @@ The types `Answers`, `Scheme`, `Criterion`, `Source`, `Outcome` and `Determinati
 - **Ten answers are not a full application.** Offices check things this package doesn't ask about, such as the official BPL list, income tax and land records. A ration card stands in for the BPL list here.
 - **Not legal or financial advice**, and not connected to any government body.
 
-Found a wrong rule? [Report it](https://github.com/waazy-w/haqdaar/issues/new/choose) with a link to the official page.
+Found a wrong rule? [Report it](https://github.com/sattiku/haqdaar/issues/new/choose) with a link to the official page.
 
 ## License
 
-[MIT](https://github.com/waazy-w/haqdaar/blob/main/LICENSE)
+[MIT](https://github.com/sattiku/haqdaar/blob/main/LICENSE)

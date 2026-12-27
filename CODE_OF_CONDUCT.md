@@ -23,6 +23,6 @@ This applies in issues, pull requests, and anywhere someone represents the proje
 
 For abusive content on GitHub, use **Report content** in the "…" menu of the comment. GitHub's staff handle it.
 
-To reach the maintainer privately, open a [private report](https://github.com/waazy-w/haqdaar/security/advisories/new) and start the title with "Conduct". Only the maintainer sees it.
+To reach the maintainer privately, open a [private report](https://github.com/sattiku/haqdaar/security/advisories/new) and start the title with "Conduct". Only the maintainer sees it.
 
 The maintainer may edit or remove content, and may warn or block people, depending on how serious it is. Reports are kept as private as possible.

@@ -16,7 +16,7 @@
 You need [Node.js](https://nodejs.org) 24 (tested with 24.18.0) and npm. No API key or account.
 
 ```bash
-git clone https://github.com/waazy-w/haqdaar.git
+git clone https://github.com/sattiku/haqdaar.git
 cd haqdaar
 npm ci
 npm run dev
@@ -32,9 +32,9 @@ Open <http://localhost:3000>, pick a language and answer the questions. Without 
 | **Add or fix a scheme** | Patience with official documents. A little TypeScript helps. | [Scheme guide](CONTRIBUTING.md#add-or-fix-a-scheme) |
 | **Improve the code** | TypeScript and React. | [Developer guide](CONTRIBUTING.md#improve-the-code) |
 
-**New here?** Pick a [good first issue](https://github.com/waazy-w/haqdaar/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+**New here?** Pick a [good first issue](https://github.com/sattiku/haqdaar/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
-Found a wrong rule? [Report it](https://github.com/waazy-w/haqdaar/issues/new/choose) with a link to the official page.
+Found a wrong rule? [Report it](https://github.com/sattiku/haqdaar/issues/new/choose) with a link to the official page.
 
 ## What it does
 

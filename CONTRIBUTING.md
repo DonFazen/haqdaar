@@ -90,7 +90,7 @@ The scheme details are reviewed separately. Their flag is `reviewed` in [`conten
 
 **Every number, document and exclusion needs an official source.** That means a `.gov.in` or `.nic.in` page, or the site of the body that officially runs the scheme (for example PFRDA for Atal Pension Yojana). News sites, blogs, exam-preparation sites, Wikipedia and AI answers can help you find the official page, but they are never the source.
 
-If you can't write code, open a ["New scheme"](https://github.com/waazy-w/haqdaar/issues/new/choose) or ["Wrong or outdated rule"](https://github.com/waazy-w/haqdaar/issues/new/choose) issue with the official links. That research is most of the work.
+If you can't write code, open a ["New scheme"](https://github.com/sattiku/haqdaar/issues/new/choose) or ["Wrong or outdated rule"](https://github.com/sattiku/haqdaar/issues/new/choose) issue with the official links. That research is most of the work.
 
 1. **Research.** Open the official pages yourself. Add `docs/research/<scheme>.md` in the same format as [pmjjby.md](docs/research/pmjjby.md): what you opened, each value with its link, conflicts between sources, and what you could *not* verify.
 2. **Look hard at the edges.** "18 to 40" can mean "until the 40th birthday" or "including age 40". [apy.md](docs/research/apy.md) shows how this changes the answer.

@@ -5,7 +5,7 @@ labels: ["translation"]
 body:
   - type: markdown
     attributes:
-      value: You can also fix it yourself on GitHub's website. See the [translator guide](https://github.com/waazy-w/haqdaar/blob/main/CONTRIBUTING.md#review-a-translation).
+      value: You can also fix it yourself on GitHub's website. See the [translator guide](https://github.com/sattiku/haqdaar/blob/main/CONTRIBUTING.md#review-a-translation).
   - type: dropdown
     id: language
     attributes:
