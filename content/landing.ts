@@ -70,8 +70,8 @@ export const TRUST: {
     key: "rules",
     title: { en: "The rules decide, not a chatbot", hi: "फ़ैसला नियम करते हैं, चैटबॉट नहीं" },
     body: {
-      en: "Eligibility is worked out by code from those published rules. The AI only puts the answer into plain words — it can never change what you qualify for.",
-      hi: "पात्रता उन्हीं प्रकाशित नियमों से कोड द्वारा तय होती है। AI सिर्फ़ जवाब को आसान भाषा में लिखता है — वह आपकी पात्रता बदल नहीं सकता।",
+      en: "Eligibility is worked out by code from those published rules, on your own phone or computer. No AI takes part in the decision.",
+      hi: "पात्रता उन्हीं प्रकाशित नियमों से कोड द्वारा, आपके अपने फ़ोन या कंप्यूटर पर तय होती है। इस फ़ैसले में AI शामिल नहीं है।",
     },
   },
   {
