@@ -17,6 +17,7 @@ What changed in Haqdaar, newest first. The format follows [Keep a Changelog](htt
 - The scheme names on the home page are also in Hindi ([#80], nourddinak).
 - A picture, a title and a line of text when someone shares a link ([#137], ashokwebs).
 - The questions and results pages have their own titles ([#102], nourddinak).
+- The pages tell the browser to block requests to other websites ([#219], akaletekoffilevis).
 - Search engines are told about the question pages in all 13 languages ([#126], YousufJumani).
 - The scheme rules can be used in other projects as a package, `haqdaar-rules`. It is not on npm yet ([#20], waazy-w).
 - Support for state schemes, shown only to people in that state. None is included yet ([#32], sattiku).
@@ -66,8 +67,10 @@ What changed in Haqdaar, newest first. The format follows [Keep a Changelog](htt
 - The keyboard focus ring is fully visible in the state list ([#52], Pybsama), below the header ([#98], Pybsama), on buttons and language tiles ([#146], Pybsama) and in high contrast mode ([#68], Lakshayx07).
 - Focus moves to the heading when the results open ([#82], ashokwebs).
 - Screen readers connect the message about a number to its box ([#147], Pybsama), hear which theme the button switches to ([#53], Pybsama), and know which text is still in English ([#101], nourddinak).
+- The hint on questions with answer buttons is connected to the answers for screen readers ([#214], ariomen9670-create).
 - The "Skip to content" link is in the language of the page ([#108], nourddinak).
 - The outlines of answer buttons and number boxes are easier to see ([#103], nourddinak).
+- The main buttons and the progress bar can be seen in high contrast mode ([#216], jahnvi-sharma1526).
 - The header fits on a phone when the text size is large ([#116], nourddinak).
 
 #### Urdu, printing and appearance
@@ -85,6 +88,7 @@ What changed in Haqdaar, newest first. The format follows [Keep a Changelog](htt
 - The tests of the rules package run on Windows ([#97], staywithduong), and the tests pass when the site's folder is set ([#150], sattiku).
 - Gaps in the contributor instructions are filled ([#107], nourddinak), and three outdated notes are corrected ([#172], sapeya-dev).
 - The README of the rules package explains `cannotTell`, the text to show when the answers are not enough to judge a rule ([#210], sapeya-dev).
+- TypeScript knows the functions of Node 24, the version the project uses ([#217], akaletekoffilevis).
 - Three messages that the app never showed are removed from the language files ([#106], nourddinak).
 
 ## [0.1.0] - 2026-12-26
@@ -182,3 +186,7 @@ The [release notes](https://github.com/sattiku/haqdaar/releases/tag/v0.1.0) also
 [#209]: https://github.com/sattiku/haqdaar/pull/209
 [#210]: https://github.com/sattiku/haqdaar/pull/210
 [#211]: https://github.com/sattiku/haqdaar/pull/211
+[#214]: https://github.com/sattiku/haqdaar/pull/214
+[#216]: https://github.com/sattiku/haqdaar/pull/216
+[#217]: https://github.com/sattiku/haqdaar/pull/217
+[#219]: https://github.com/sattiku/haqdaar/pull/219
