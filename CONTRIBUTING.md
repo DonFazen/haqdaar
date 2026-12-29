@@ -201,6 +201,8 @@ This project uses a recent Next.js. If something looks unfamiliar, the matching 
 
 ## Pull requests
 
+**Want to keep your email address private?** Turn on "Keep my email addresses private" in [your GitHub email settings](https://github.com/settings/emails) before your pull request is merged. When GitHub merges it as one commit, it can add the email address of your account to the public history, even if your own commits hide it. It can't easily be removed later.
+
 Keep each one to a single change. After you open it:
 
 1. **A maintainer starts the checks.** GitHub shows "awaiting approval" until then. This is normal, also when you push again.
