@@ -58,6 +58,10 @@ describe("ignwps", () => {
     expect(scheme.benefit).toMatch(/₹300 .*79.*₹500 .*80/);
   });
 
+  it("says first that it is only for women, since the questions do not ask", () => {
+    expect(scheme.benefit).toMatch(/^This pension is only for women whose husband has died\. /);
+  });
+
   it("is a near miss at the bottom of the within-reach band (37)", () => {
     const [d] = evaluate({ ...base, ageYears: 37 }, [scheme]);
     expect(d.outcome).toBe("near_miss");
