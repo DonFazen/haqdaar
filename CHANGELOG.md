@@ -45,6 +45,8 @@ What changed in Haqdaar, newest first. The format follows [Keep a Changelog](htt
 - The health card for people aged 70 and over lists the right papers, and says that the family shares the amount ([#113], nourddinak).
 - The old-age pension card gives the scheme's new name ([#109], nourddinak).
 - The home page shows both ration amounts ([#79], nourddinak).
+- The ration card no longer quotes Maharashtra for a rule that covers all of India ([#220], ariomen9670-create).
+- The papers for the widow pension include the BPL card, which some states ask for ([#221], ariomen9670-create).
 
 #### Questions and results
 
@@ -59,6 +61,7 @@ What changed in Haqdaar, newest first. The format follows [Keep a Changelog](htt
 - The message for failed results appears only once ([#54], YousufJumani).
 - The results open at the top of the page ([#110], nourddinak).
 - The first question is visible when the phone is held sideways ([#124], nourddinak).
+- The button for the results comes into view after choosing a state ([#224], slx202).
 - The three steps on the home page can be read when scripts fail to load ([#104], nourddinak).
 - Search engines no longer list the results pages, which are empty without answers ([#168], samdroz).
 
@@ -76,6 +79,7 @@ What changed in Haqdaar, newest first. The format follows [Keep a Changelog](htt
 #### Urdu, printing and appearance
 
 - In Urdu, the progress counter reads left to right ([#18], maxlongartist), the footer reads right to left ([#96], umarcodes), and printed web addresses read left to right ([#81], nourddinak).
+- The top of Urdu pages is laid out from right to left ([#222], ariomen9670-create).
 - Results print black on white in dark mode ([#48], aaryankasaudhan91-dev), and most cards fit on one sheet ([#55], Pybsama).
 - The date a source was checked can be read when the browser has no month names in that language ([#70], Pybsama).
 - Icons have the right size ([#24], 25mohit), the browser bar has the colour of the page ([#23], prajyotdev530), and the names in the language tiles are centred ([#115], nourddinak).
@@ -190,3 +194,7 @@ The [release notes](https://github.com/sattiku/haqdaar/releases/tag/v0.1.0) also
 [#216]: https://github.com/sattiku/haqdaar/pull/216
 [#217]: https://github.com/sattiku/haqdaar/pull/217
 [#219]: https://github.com/sattiku/haqdaar/pull/219
+[#220]: https://github.com/sattiku/haqdaar/pull/220
+[#221]: https://github.com/sattiku/haqdaar/pull/221
+[#222]: https://github.com/sattiku/haqdaar/pull/222
+[#224]: https://github.com/sattiku/haqdaar/pull/224
