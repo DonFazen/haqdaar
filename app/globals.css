@@ -754,10 +754,18 @@ html:has(#question-label) {
     display: block;
   }
 
-  /* Start each outcome group and each subsequent scheme on a fresh sheet. */
-  section:has(article.card) + section,
+  /* Start groups of full cards and each subsequent full card on a fresh sheet. */
+  section:has(article.card) + section:not(.print-summary),
   article.card + article.card {
     break-before: page;
+  }
+
+  .print-summary {
+    margin-top: 8pt;
+  }
+
+  .print-summary ul {
+    padding-inline-start: 15pt;
   }
 
   section:has(article.card) > div:first-child,

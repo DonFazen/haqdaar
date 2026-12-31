@@ -269,6 +269,35 @@ describe("ResultsPage groups", () => {
 });
 
 describe("Printed results", () => {
+  it.each([["en-IN", "en-IN"], ["kn-IN", "en-IN"], ["ur-IN", null]])(
+    "prints only the names of schemes that do not apply in %s", async (langCode, textLang) => {
+      langRef.current = langCode;
+      const ineligible = {
+        ...result,
+        schemeId: "ineligible-fixture",
+        outcome: "not_eligible" as const,
+        explanation: { ...result.explanation, headline: "Fixture Ineligible Pension" },
+      };
+      setPendingResults({ results: [result, nearMissResult, ineligible], langCode });
+      const { container } = render(<ResultsPage />);
+      await screen.findByText("Fixture Pension");
+
+      const group = screen.getByRole("heading", { name: t(langCode, "results.notEligible.heading") }).closest("section")!;
+      const card = within(group).getByRole("article");
+      expect(within(card).getByRole("heading", { level: 3 }).textContent).toBe("Fixture Ineligible Pension");
+      expect(card.parentElement?.classList.contains("print:hidden")).toBe(true);
+      const list = group.querySelector("ul.hidden")!;
+      expect(list.classList.contains("print:block")).toBe(true);
+      expect(list.getAttribute("lang")).toBe(textLang);
+      expect([...list.querySelectorAll("li")].map((item) => item.textContent)).toEqual(["Fixture Ineligible Pension"]);
+      expect(container.querySelectorAll("ul.hidden")).toHaveLength(1);
+      for (const headingKey of ["results.qualifies.heading", "results.nearMiss.heading"] as const) {
+        const section = screen.getByRole("heading", { name: t(langCode, headingKey) }).closest("section")!;
+        expect(within(section).getByRole("article").parentElement?.classList.contains("print:hidden")).toBe(false);
+      }
+    },
+  );
+
   it.each(LANGUAGES.map(({ code }) => code))("prints the site address inline and left to right in %s", async (langCode) => {
     langRef.current = langCode;
     setPendingResults({ results: [result], langCode });
